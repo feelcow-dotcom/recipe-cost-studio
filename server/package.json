@@ -1,0 +1,22 @@
+{
+  "name": "recipe-cost-studio-server",
+  "version": "3.0.0",
+  "private": true,
+  "description": "레시피코스트 스튜디오 3단계 실서비스 백엔드 — JWT 인증, 선불 크레딧(10,000원 충전 / 조회 500원), 쿠팡 파트너스 딥링크, DA 배너",
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "build:seed": "node scripts/build-seed.mjs",
+    "seed": "node scripts/seed.mjs",
+    "create-admin": "node scripts/create-admin.mjs",
+    "test": "PAYMENTS_MOCK=1 JWT_SECRET=test-secret-please-change-0123456789 TOSS_WEBHOOK_SECRET=test-toss-webhook-secret PORTONE_WEBHOOK_SECRET=whsec_dGVzdC1wb3J0b25lLXNlY3JldA== node --test"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

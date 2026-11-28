@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>레시피코스트 스튜디오 — 레시피 매뉴얼 · 원가 · 맛집 벤치마킹</title>
+  <meta name="description" content="메뉴를 고르면 인분·용도·스타일별 레시피 매뉴얼, 식자재 원가, 전국 맛집 가격 벤치마킹과 시장성 분석을 한 화면에서 확인하는 프로토타입." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="locked">
+  <div class="login-gate is-open" id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-card">
+      <div class="login-mark">🍳</div>
+      <p class="login-kicker">PRIVATE WORKSPACE</p>
+      <h1 id="loginTitle">레시피코스트 스튜디오</h1>
+      <p class="login-sub">레시피 · 원가 · 맛집 벤치마킹 워크스페이스입니다.<br />허용된 사용자만 열람할 수 있습니다.</p>
+      <form id="loginForm" autocomplete="on">
+        <label for="loginId">아이디</label>
+        <input id="loginId" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="아이디를 입력하세요" required />
+        <label for="loginPw">비밀번호</label>
+        <input id="loginPw" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required />
+        <p class="login-error" id="loginError" role="alert" hidden></p>
+        <button type="submit" class="login-btn" id="loginBtn">열기</button>
+      </form>
+      <p class="login-note">이 기기에서만 유지되는 프로토타입 잠금입니다. 비밀번호는 평문이 아닌 SHA-256 해시로만 비교합니다.</p>
+    </div>
+  </div>
+
+  <header class="app-header no-print">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="레시피코스트 스튜디오 홈">
+        <span class="brand-mark">🍳</span>
+        <span class="brand-text">
+          <strong>레시피코스트 스튜디오</strong>
+          <small>Recipe · Cost · Market</small>
+        </span>
+      </a>
+      <nav class="top-nav" aria-label="섹션 이동">
+        <a href="#manual">레시피 매뉴얼</a>
+        <a href="#cost">원가 계산</a>
+        <a href="#restaurants">맛집 벤치마킹</a>
+        <a href="#market">시장성 분석</a>
+      </nav>
+      <div class="header-actions">
+        <button class="member-badge" id="memberBadge" type="button" aria-expanded="false" aria-controls="memberPanel">
+          <span class="mb-dot" id="mbDot"></span>
+          <span class="mb-text"><b id="mbTitle">관리자 무제한</b><small id="mbSub">oko_jjs_good</small></span>
+          <span class="mb-short" id="mbShort">관리자</span>
+          <span class="mb-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="member-panel" id="memberPanel" hidden>
+          <div class="mp-head">
+            <div>
+              <strong>회원 · 크레딧 상태</strong>
+              <p>3단계 수익화 UI 미리보기</p>
+            </div>
+            <span class="mp-demo">체험용</span>
+          </div>
+          <div class="mp-options" id="mpOptions" role="group" aria-label="회원 상태 전환">
+            <button type="button" data-access="admin"><span class="mp-ico">∞</span><span><b>관리자 무제한</b><small>oko_jjs_good · 전체 데이터</small></span></button>
+            <button type="button" data-access="free"><span class="mp-ico">2</span><span><b>무료 체험</b><small>2회 · 핵심 15% 요약</small></span></button>
+            <button type="button" data-access="credit"><span class="mp-ico">₩</span><span><b>충전 회원</b><small>10,000원 · 건당 500원</small></span></button>
+          </div>
+          <div class="mp-detail" id="mpDetail"></div>
+          <div class="mp-api">
+            <span>실서비스 API</span>
+            <code>server/</code>
+            <small>JWT 로그인 · 지갑/원장 · 10,000원 충전 · 조회 500원 차감 · 쿠팡 딥링크 · DA 배너</small>
+          </div>
+        </div>
+        <span class="proto-badge">수익화 미리보기</span>
+        <button class="btn btn-ghost btn-sm" id="printTop" type="button">인쇄 / PDF</button>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button" hidden>로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero no-print">
+      <div class="hero-copy">
+        <p class="eyebrow">외식업 메뉴 기획 · 브랜딩 워크스페이스</p>
+        <h1>한 메뉴로 <em>레시피 · 원가 · 맛집 시세</em>를<br class="pc-only" /> 한 번에 잡습니다.</h1>
+        <p class="hero-sub">인분 수를 바꾸면 재료량·발주량·원가가 즉시 다시 계산됩니다. 전국 맛집의 실제 메뉴 가격으로 판매가를 벤치마킹하고, 키워드·계절 수요까지 확인하세요.</p>
+        <div class="hero-badges">
+          <span>5개 데모 메뉴</span>
+          <span>가정용 ↔ 업소용 공정 전환</span>
+          <span>전국 62곳 맛집 가격</span>
+          <span>검색·계절 수요</span>
+        </div>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <div class="hero-card-top">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="hero-card-title">원가 요약</span>
+        </div>
+        <div class="hero-metric">
+          <span>1인분 원가</span>
+          <strong id="heroCost">6,410원</strong>
+        </div>
+        <div class="hero-bar"><i style="width:32%"></i></div>
+        <div class="hero-row"><span>목표 판매가</span><b id="heroPrice">19,000원</b></div>
+        <div class="hero-row"><span>원가율</span><b id="heroRate">33.7%</b></div>
+        <div class="hero-row"><span>맛집 1인 시세</span><b id="heroBench">19,000원</b></div>
+      </div>
+    </section>
+
+    <!-- 컨트롤 바 -->
+    <section class="control-panel no-print" aria-label="레시피 조건 설정">
+      <div class="control-row menu-row">
+        <div class="control-block grow">
+          <div class="control-label">
+            <span>메뉴 선택</span>
+            <span class="hint">대표 메뉴 5종</span>
+          </div>
+          <div class="chips" id="menuChips" role="group" aria-label="메뉴"></div>
+        </div>
+        <div class="control-block search-block">
+          <label class="control-label" for="menuSearch"><span>메뉴 검색</span></label>
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <input id="menuSearch" type="search" placeholder="예: 감자탕, 김치찌개" autocomplete="off" />
+          </div>
+          <p class="search-hint" id="searchHint" hidden></p>
+        </div>
+      </div>
+
+      <div class="control-row control-grid">
+        <div class="control-block">
+          <div class="control-label"><span>용도</span><span class="hint" id="purposeHint">집밥 기준</span></div>
+          <div class="seg" id="purposeSeg" role="group" aria-label="용도">
+            <button type="button" data-value="home" class="is-active">가정용 (집밥)</button>
+            <button type="button" data-value="shop">외식업장용</button>
+          </div>
+        </div>
+        <div class="control-block">
+          <div class="control-label"><span>레시피 스타일</span><span class="hint" id="styleHint">기본기</span></div>
+          <div class="seg" id="styleSeg" role="group" aria-label="레시피 스타일"></div>
+        </div>
+        <div class="control-block">
+          <div class="control-label"><span>인분 수</span><span class="hint">즉시 재계산</span></div>
+          <div class="serving-row">
+            <div class="seg seg-slim" id="servingSeg" role="group" aria-label="인분 빠른 선택">
+              <button type="button" data-value="1" class="is-active">1인분</button>
+              <button type="button" data-value="10">10인분</button>
+              <button type="button" data-value="100">100인분</button>
+            </div>
+            <div class="num-wrap">
+              <input id="servingInput" type="number" min="1" max="2000" step="1" value="1" inputmode="numeric" aria-label="인분 직접 입력" />
+              <span>인분</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 사진으로 메뉴 찾기 -->
+    <section class="photo-panel no-print" aria-label="음식 사진으로 메뉴 찾기">
+      <div class="photo-head">
+        <div>
+          <p class="section-kicker">Photo → Recipe</p>
+          <h2>먹어본 음식 사진으로 <em>레시피·원가</em> 찾기</h2>
+        </div>
+        <span class="pill">체험용 매칭</span>
+      </div>
+      <div class="photo-body">
+        <label class="dropzone" id="dropZone" for="photoInput">
+          <input id="photoInput" type="file" accept="image/*" hidden />
+          <div class="dz-empty" id="dzEmpty">
+            <span class="dz-icon">📷</span>
+            <b>사진을 끌어다 놓거나 클릭해 선택</b>
+            <small>JPG · PNG · HEIC · 브라우저 안에서만 미리보기 (서버 전송 없음)</small>
+          </div>
+          <img id="photoPreview" alt="업로드한 음식 사진 미리보기" hidden />
+          <span class="dz-change" id="dzChange" hidden>다른 사진 선택</span>
+        </label>
+        <div class="photo-side">
+          <div class="photo-actions">
+            <button class="btn btn-dark" id="analyzeBtn" type="button" disabled>사진 분석하기</button>
+            <button class="btn btn-ghost btn-sm" id="photoReset" type="button" hidden>초기화</button>
+          </div>
+          <p class="photo-note">AI 비전 API 연동 전 체험용입니다. 파일명 키워드 또는 아래 메뉴 선택으로 매칭됩니다.</p>
+          <div class="photo-result" id="photoResult" hidden></div>
+          <div class="photo-chips" id="photoChips"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI -->
+    <section class="kpi-grid no-print" id="kpiGrid" aria-label="핵심 지표"></section>
+
+    <!-- 1. 레시피 매뉴얼 -->
+    <section class="section" id="manual">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">01 — Recipe Manual</p>
+          <h2>레시피 매뉴얼 <span class="section-tag" id="manualTag">보쌈 · 표준 레시피</span></h2>
+          <p class="section-desc" id="manualDesc"></p>
+        </div>
+        <button class="btn btn-dark no-print" id="printManual" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 14h12v8H6z"></path></svg>
+          매뉴얼 인쇄 / PDF 저장
+        </button>
+      </div>
+
+      <div class="access-banner" id="manualAccess" hidden></div>
+
+      <div class="print-only print-head">
+        <h1 id="printTitle">레시피 매뉴얼</h1>
+        <p id="printMeta"></p>
+      </div>
+
+      <div class="manual-grid">
+        <article class="card table-card">
+          <div class="card-head">
+            <h3>재료 계량표</h3>
+            <span class="pill" id="lossPill">로스율 반영</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="ingTable">
+              <caption class="sr-only">선택 인분 기준 재료 계량표</caption>
+              <thead>
+                <tr>
+                  <th scope="col">재료</th>
+                  <th scope="col" class="num">1인 기준</th>
+                  <th scope="col" class="num">총 필요량</th>
+                  <th scope="col">업소용 계량</th>
+                  <th scope="col" class="num">로스</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="table-note" id="ingNote"></p>
+        </article>
+
+        <article class="card process-card">
+          <div class="card-head">
+            <h3>조리 공정</h3>
+            <span class="pill pill-soft" id="processPurpose">가정용</span>
+          </div>
+          <div class="process-block">
+            <h4 class="process-title"><span>1</span> 밑준비 (프렙)</h4>
+            <ul class="prep-list" id="prepList"></ul>
+          </div>
+          <div class="process-block">
+            <h4 class="process-title"><span>2</span> 조리 순서</h4>
+            <ol class="step-list" id="stepList"></ol>
+          </div>
+          <div class="process-block">
+            <h4 class="process-title"><span>3</span> 불 세기 · 시간 · 보관 팁</h4>
+            <div class="tips" id="tipsList"></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="ad-slot no-print" id="adSlotManual" data-placement="manual_sidebar"></div>
+    </section>
+
+    <!-- 2. 원가 계산기 -->
+    <section class="section" id="cost">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">02 — Food Cost</p>
+          <h2>식자재 단가 비교 &amp; 원가 계산기</h2>
+          <p class="section-desc">쿠팡 소포장과 도매식자재몰 대용량 단가를 나란히 보고, 재료별로 구매처를 골라 원가를 시뮬레이션합니다. <strong>표시 단가는 2026-11 조사 참고 단가</strong>이며 실제 매입가와 다를 수 있습니다.</p>
+        </div>
+        <div class="source-switch no-print" role="group" aria-label="전체 구매처">
+          <span>전체 기준</span>
+          <button type="button" data-mode="auto" class="is-active">용도 자동</button>
+          <button type="button" data-mode="cw">쿠팡</button>
+          <button type="button" data-mode="wh">도매</button>
+        </div>
+      </div>
+
+      <div class="access-banner" id="costAccess" hidden></div>
+
+      <div class="cost-layout">
+        <article class="card table-card cost-table-card">
+          <div class="card-head">
+            <h3>재료별 발주·원가</h3>
+            <span class="pill" id="costServingsPill">1인분</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table cost-table" id="costTable">
+              <caption class="sr-only">재료별 규격·단가·발주 팩 수·구매액</caption>
+              <thead>
+                <tr>
+                  <th scope="col">재료</th>
+                  <th scope="col" class="num">필요량</th>
+                  <th scope="col">쿠팡 규격 · 단가</th>
+                  <th scope="col">도매 규격 · 단가</th>
+                  <th scope="col" class="num">팩 수</th>
+                  <th scope="col" class="num">구매액</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="table-note">구매액은 팩 단위 올림 기준입니다. 1인분 원가는 실제 사용량 비례(실사용분)로 계산해 소포장 구매의 과잉 발주를 분리했습니다. 재료별 <b>쿠팡 / 도매</b> 버튼으로 구매처를 바꿀 수 있습니다.</p>
+        </article>
+
+        <aside class="cost-side">
+          <article class="card summary-card">
+            <h3>원가 요약</h3>
+            <dl class="summary-list">
+              <div><dt>실사용 기준 총 식자재비</dt><dd id="sumUse">—</dd></div>
+              <div><dt>발주 기준 총액 <small id="sumPacks"></small></dt><dd id="sumBuy">—</dd></div>
+              <div class="strong"><dt>1인분 원가</dt><dd id="sumPer">—</dd></div>
+            </dl>
+            <div class="target-box">
+              <label for="targetPrice">목표 판매가 (1인)</label>
+              <div class="target-input">
+                <input id="targetPrice" type="number" min="0" step="500" inputmode="numeric" />
+                <span>원</span>
+              </div>
+              <button class="btn btn-tiny" id="useBench" type="button">맛집 1인 시세로 채우기</button>
+            </div>
+            <div class="gauge" aria-hidden="true">
+              <div class="gauge-track"><i id="gaugeBar"></i><b class="gauge-mark m30"></b><b class="gauge-mark m40"></b></div>
+              <div class="gauge-labels"><span>0%</span><span>30%</span><span>40%</span><span>60%+</span></div>
+            </div>
+            <div class="rate-readout">
+              <div><span>원가율</span><strong id="rateValue">—</strong></div>
+              <div><span>1인 예상 마진</span><strong id="marginValue">—</strong></div>
+            </div>
+            <p class="summary-note" id="rateNote">식자재 원가만 반영한 수치입니다(인건비·임대료·부자재 제외).</p>
+          </article>
+
+          <article class="card order-card">
+            <h3>발주 요약</h3>
+            <ul class="order-list" id="orderList"></ul>
+            <p class="order-total"><span>발주 총액</span><b id="orderTotal">—</b></p>
+          </article>
+        </aside>
+      </div>
+
+      <div class="ad-slot no-print" id="adSlotCost" data-placement="cost_footer"></div>
+      <p class="partner-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </section>
+
+    <!-- 3. 맛집 벤치마킹 -->
+    <section class="section no-print" id="restaurants">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">03 — Market Benchmark</p>
+          <h2>전국 시·구별 맛집 &amp; 가격 벤치마킹</h2>
+          <p class="section-desc" id="restDesc">현재 메뉴로 유명한 실제 매장을 지역별로 모았습니다. <b>매장명·주소·메뉴 가격은 web_search로 조사한 실제 정보</b>이고, 가격은 2026-11 조사 시점 기준입니다. 방문 전 변동될 수 있습니다.</p>
+        </div>
+        <div class="rest-stats" id="restStats"></div>
+      </div>
+
+      <div class="rest-controls rest-controls-stack">
+        <div class="rest-row">
+          <div class="region-chips" id="regionChips" role="group" aria-label="지역 필터"></div>
+          <div class="rest-tools">
+            <div class="search-wrap search-mini">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <input id="restSearch" type="search" placeholder="식당·지역 검색" autocomplete="off" />
+            </div>
+            <select id="restSort" aria-label="정렬">
+              <option value="reco">추천순</option>
+              <option value="distance">거리순</option>
+              <option value="priceAsc">1인 가격 낮은순</option>
+              <option value="priceDesc">1인 가격 높은순</option>
+            </select>
+          </div>
+        </div>
+        <div class="rest-row rest-row-2">
+          <div class="tag-chips" id="tagChips" role="group" aria-label="채널·성격 필터"></div>
+          <div class="geo-bar">
+            <button type="button" class="geo-btn" id="geoBtn">
+              <span aria-hidden="true">📍</span> 내 위치 기준 가까운 순
+            </button>
+            <select id="basePoint" aria-label="거리 기준 위치"></select>
+            <span class="geo-note" id="geoNote">기준 위치를 고르면 직선거리가 표시됩니다.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="route-card" id="routeCard">
+        <div class="route-head">
+          <div>
+            <h3>서울 맛집 이동동선 <span class="pill">미니맵</span></h3>
+            <p>마포·합정 → 종로·중구 → 성동·금호·성수 → 강남·서초 순서로 연결했습니다. 핀에 올리면 식당·가격이 보입니다.</p>
+          </div>
+          <span class="route-note" id="routeNote"></span>
+        </div>
+        <div class="route-body">
+          <div class="route-map" id="routeMap">
+            <svg class="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <g class="route-grid">
+                <line x1="0" y1="20" x2="100" y2="20"></line>
+                <line x1="0" y1="40" x2="100" y2="40"></line>
+                <line x1="0" y1="60" x2="100" y2="60"></line>
+                <line x1="0" y1="80" x2="100" y2="80"></line>
+                <line x1="20" y1="0" x2="20" y2="100"></line>
+                <line x1="40" y1="0" x2="40" y2="100"></line>
+                <line x1="60" y1="0" x2="60" y2="100"></line>
+                <line x1="80" y1="0" x2="80" y2="100"></line>
+              </g>
+              <path class="route-river" d="M0,58 C18,54 30,64 46,59 C62,54 74,62 100,55"></path>
+              <polyline id="routePath" class="route-path" points=""></polyline>
+            </svg>
+            <div class="route-pins" id="routePins"></div>
+            <div class="route-tip" id="routeTip" hidden></div>
+          </div>
+          <div class="route-legend" id="routeLegend"></div>
+        </div>
+      </div>
+
+      <div class="rest-grid" id="restGrid"></div>
+      <div class="access-banner access-banner-inline" id="restAccess" hidden></div>
+      <p class="rest-empty" id="restEmpty" hidden>조건에 맞는 맛집이 없습니다. 지역 필터를 ‘전체’로 바꿔 보세요.</p>
+      <p class="source-note">출처: 식신·다이닝코드·네이버플레이스·방문 후기·지자체 보도자료 등 (각 카드에 링크). 1인 환산가는 대표 메뉴 가격 ÷ 기준 인원으로 계산한 참고값입니다. <b>지도 유입 지수·전환 추정치는 프로토타입 예시값</b>이며, 네이버 지도 개별 매장의 길찾기 원시 횟수는 비공개라 실서비스에서는 데이터랩·플레이스·티맵 인기 지표로 근사 연동할 영역입니다.</p>
+    </section>
+
+    <!-- 4. 시장성 분석 -->
+    <section class="section no-print" id="market">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">04 — Brand &amp; Market</p>
+          <h2>시장성 · 브랜딩 분석 <span class="section-tag" id="marketTag">보쌈</span></h2>
+          <p class="section-desc">개인 맛집 벤치마크를 기준으로 매출 규모·추세·등급을 시뮬레이션하고, 검색·SNS 수요와 계절성을 함께 봅니다.</p>
+        </div>
+        <div class="market-tabs" id="marketTabs" role="tablist" aria-label="시장성 분석 탭">
+          <button type="button" role="tab" data-tab="revenue" class="is-active">매출·등급</button>
+          <button type="button" role="tab" data-tab="keyword">키워드·검색량</button>
+          <button type="button" role="tab" data-tab="season">계절지수</button>
+          <button type="button" role="tab" data-tab="closure">상권·폐업률</button>
+        </div>
+      </div>
+
+      <div class="disclaimer" id="marketDisclaimer">
+        <span class="disclaimer-badge">프로토타입 시뮬레이션</span>
+        <p>표시되는 매출·등급 수치는 실제 매장의 카드·세무 매출이 아닙니다. 화면 동작을 확인하기 위한 가정값이며, 실서비스 단계에서 공공 상권 API·상용 데이터·POS 데이터를 연동할 영역입니다.</p>
+      </div>
+
+      <div id="marketBody"></div>
+      <div class="access-banner access-banner-inline" id="marketAccess" hidden></div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>레시피코스트 스튜디오</strong>
+        <span>1단계 동작 프로토타입 · 2026-11</span>
+      </div>
+      <p>식자재 단가·맛집 가격은 조사 시점 참고값입니다. 실제 발주·방문 전에 반드시 확인하세요. 매출·검색량 지표는 예시 시뮬레이션입니다.</p>
+      <p class="footer-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. · 하단 DA 배너는 광고 예시(데모)입니다.</p>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="partnerModal" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="partnerTitle">
+      <button class="modal-x" type="button" data-action="close-modal" aria-label="닫기">✕</button>
+      <div id="partnerBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="accessModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
+      <button class="modal-x" type="button" data-action="close-modal" aria-label="닫기">✕</button>
+      <div id="accessBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="restaurants.js"></script>
+  <script src="monetization.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
